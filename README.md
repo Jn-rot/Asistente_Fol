@@ -4,7 +4,7 @@
 
 **Asistente de escritorio flotante con chat, voz, imágenes y sesiones locales cifradas.**
 
-`v1.0.3` · Electron · Groq · Whisper · Pollinations
+`v1.0.4` · Electron · Groq · Whisper · Pollinations
 
 </div>
 
@@ -32,9 +32,9 @@ Los instaladores se publican en **GitHub Releases**.
 
 | Plataforma | Archivo | Enlace |
 | --- | --- | --- |
-| Windows | `Fol-Setup-1.0.3.exe` | [Descargar](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.0.3/Fol-Setup-1.0.3.exe) |
-| Linux AppImage | `Fol-1.0.3.AppImage` | [Descargar](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.0.3/Fol-1.0.3.AppImage) |
-| Linux Debian | `Fol-1.0.3.deb` | [Descargar](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.0.3/Fol-1.0.3.deb) |
+| Windows | `Fol-Setup-1.0.4.exe` | [Descargar](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.0.4/Fol-Setup-1.0.4.exe) |
+| Linux AppImage | `Fol-1.0.4.AppImage` | [Descargar](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.0.4/Fol-1.0.4.AppImage) |
+| Linux Debian | `Fol-1.0.4.deb` | [Descargar](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.0.4/Fol-1.0.4.deb) |
 | Versiones | Todas | [Releases](https://github.com/Jn-rot/Asistente_Fol/releases) |
 
 > [!NOTE]
@@ -127,14 +127,14 @@ chmod +x Fol-*.AppImage
 ### Linux Debian
 
 ```bash
-sudo apt install ./Fol-1.0.3.deb
+sudo apt install ./Fol-1.0.4.deb
 ```
 
 Después abre **Fol** desde el menú de aplicaciones.
 
 ### Windows
 
-1. Descarga `Fol-Setup-1.0.3.exe`.
+1. Descarga `Fol-Setup-1.0.4.exe`.
 2. Ejecuta el instalador.
 3. Si aparece SmartScreen, elige **Más información → Ejecutar de todas formas**.
 

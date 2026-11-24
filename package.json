@@ -1,6 +1,6 @@
 {
   "name": "asistentefinal",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Fol: asistente conversacional de escritorio con chat, voz, imágenes y sesiones locales cifradas",
   "main": "main.js",
   "author": "Jannel (Jn-rot)",
@@ -28,6 +28,7 @@
   "build": {
     "appId": "com.jnrot.fol",
     "productName": "Fol",
+    "icon": "build/icon.png",
     "directories": {
       "output": "dist"
     },
@@ -60,16 +61,14 @@
       ]
     },
     "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "deleteAppDataOnUninstall": true
     },
     "publish": {
       "provider": "github",
       "owner": "Jn-rot",
       "repo": "Asistente_Fol",
       "releaseType": "release"
-    },
-    "icon": "build/icon.png"
+    }
   },
   "keywords": [],
   "allowScripts": {
