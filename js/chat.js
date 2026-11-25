@@ -21,6 +21,7 @@ const minBtn = document.getElementById("minBtn")
 const input = document.getElementById("msg-input")
 const sendBtn = document.getElementById("send-btn")
 const micBtn = document.getElementById("mic")
+const voiceReplyBtn = document.getElementById("voice-reply")
 const chatEl = document.getElementById("chat")
 const sidebar = document.getElementById("sidebar")
 const rail = document.getElementById("rail")
@@ -30,6 +31,7 @@ const searchInput = document.getElementById("search-sessions")
 
 let expandida = false
 let morfando = false
+let botName = localStorage.getItem("fol.name") || "Fol"
 let historial = [
     {
         role: "system",
@@ -76,6 +78,151 @@ const FACE_DEFAULTS = {
 }
 
 let faceSettings = { ...FACE_DEFAULTS }
+let faceStyle = "robot"
+let robotShape = localStorage.getItem("fol.robot.shape") || "rectangle"
+const ROBOT_DEFAULTS = { antenna: true, speed: 1, paused: false }
+let robotConfig = { ...ROBOT_DEFAULTS }
+try { robotConfig = { ...ROBOT_DEFAULTS, ...JSON.parse(localStorage.getItem("fol.robot") || "{}") } } catch { }
+let faceStateActual = "idle"
+let sleepTimer = null
+let tempTimer = null
+const INACTIVIDAD_MS = 90000
+let vozRespuestas = localStorage.getItem("fol.voiceReplies") === "1"
+let hablarUnaVez = false
+let avisoVozMostrado = false
+let tamanoBurbuja = 85
+let estadoPreview = "auto"
+
+function robotColors() {
+    return { shell: faceSettings.face, trim: faceSettings.glow, screen: faceSettings.mouth }
+}
+
+function aplicarEstadoRobot() {
+    if (!window.RobotFace) return
+    RobotFace.updateAll({ state: estadoPreview === "auto" ? faceStateActual : estadoPreview })
+}
+
+function paletaDe(clave) {
+    if (faceStyle === "robot" && PALETAS_ROBOT[clave]) return PALETAS_ROBOT[clave]
+    return PALETA_CARA
+}
+
+function sincronizarEtiquetasEstilo() {
+    const set = (id, txt) => {
+        const l = document.querySelector(`label[for="${id}"]`)
+        if (l) l.textContent = txt
+    }
+    set("set-face", "Carcasa")
+    set("set-glow", "Borde / antena")
+    set("set-mouth", "Pantalla LED")
+    const states = document.getElementById("robot-states")
+    if (states) states.hidden = false
+}
+
+function montarPreview() {
+    if (!window.RobotFace) return
+    const host = document.getElementById("settings-preview")
+    if (!host) return
+    const overlay = document.getElementById("settings-overlay")
+    if (faceStyle !== "robot" || !overlay || !overlay.classList.contains("show")) {
+        RobotFace.destroy("preview")
+        delete host.dataset.mounted
+        return
+    }
+    const opts = {
+        state: estadoPreview === "auto" ? faceStateActual : estadoPreview,
+        shape: robotShape,
+        box: 120,
+        dprCap: 1,
+        visible: true,
+        paused: robotConfig.paused,
+        speed: robotConfig.speed,
+        antenna: robotConfig.antenna,
+        color: robotColors().shell,
+        trim: robotColors().trim,
+        screen: robotColors().screen
+    }
+    if (!host.dataset.mounted) {
+        RobotFace.mount("preview", host, opts)
+        host.dataset.mounted = "1"
+    } else {
+        RobotFace.update("preview", opts)
+    }
+}
+
+function montarRobots() {
+    if (!window.RobotFace) return
+    const hosts = [
+        ["principal", document.getElementById("robot-host"), 130, .8, !expandida],
+        ["chat", document.getElementById("robot-chat-host"), 78, 1, expandida]
+    ]
+    hosts.forEach(([id, host, box, dprCap, visible]) => {
+        if (!host) return
+        if (!host.dataset.mounted) {
+            RobotFace.mount(id, host, {
+                state: estadoPreview === "auto" ? faceStateActual : estadoPreview,
+                shape: robotShape,
+                box,
+                dprCap,
+                visible,
+                paused: robotConfig.paused,
+                speed: robotConfig.speed,
+                antenna: robotConfig.antenna,
+                color: robotColors().shell,
+                trim: robotColors().trim,
+                screen: robotColors().screen
+            })
+            host.dataset.mounted = "1"
+        } else {
+            RobotFace.update(id, { shape: robotShape, box, dprCap, colors: robotColors(), visible, paused: robotConfig.paused, speed: robotConfig.speed, antenna: robotConfig.antenna })
+        }
+    })
+}
+
+function aplicarEstilo() {
+    tamanoBurbuja = faceStyle === "robot" ? 160 : 85
+    document.body.classList.toggle("robot-style", faceStyle === "robot")
+    if (!expandida) {
+        entidad.style.width = tamanoBurbuja + "px"
+        entidad.style.height = tamanoBurbuja + "px"
+    }
+    ipcRenderer.send("estilo-cara", faceStyle)
+    try { localStorage.setItem("fol.style", faceStyle) } catch { }
+    const extra = document.getElementById("robot-extra")
+    if (extra) extra.hidden = false
+    const nameInput = document.getElementById("set-name")
+if (nameInput) {
+    nameInput.addEventListener("input", () => {
+        const v = nameInput.value.trim()
+        if (!v) return
+        botName = v
+        try { localStorage.setItem("fol.name", botName) } catch { }
+        aplicarNombre()
+    })
+    nameInput.addEventListener("blur", () => {
+        if (!nameInput.value.trim()) botName = "Fol"
+        try { localStorage.setItem("fol.name", botName) } catch { }
+        aplicarNombre()
+    })
+}
+
+document.querySelectorAll("#robot-shape .style-option").forEach(b => {
+        b.classList.toggle("selected", b.dataset.shape === robotShape)
+    })
+    document.querySelectorAll("#robot-antenna .style-option").forEach(b => {
+        b.classList.toggle("selected", (b.dataset.antenna === "1") === robotConfig.antenna)
+    })
+    document.querySelectorAll("#robot-speed .style-option").forEach(b => {
+        b.classList.toggle("selected", Number(b.dataset.speed) === robotConfig.speed)
+    })
+    document.querySelectorAll("#robot-play .style-option").forEach(b => {
+        b.classList.toggle("selected", (b.dataset.pause === "1") === robotConfig.paused)
+    })
+    sincronizarEtiquetasEstilo()
+    if (typeof pintarSwatches === "function") pintarSwatches()
+    montarPreview()
+    if (window.RobotFace) RobotFace.updateAll({ shape: robotShape, colors: robotColors(), paused: robotConfig.paused, speed: robotConfig.speed, antenna: robotConfig.antenna })
+}
 
 function hexToRgb(hex) {
     const h = hex.replace("#", "")
@@ -101,6 +248,25 @@ function oscurecer(hex, factor) {
     return rgbToHex(r * (1 - factor), g * (1 - factor), b * (1 - factor))
 }
 
+function rgba(hex, alpha) {
+    const { r, g, b } = hexToRgb(hex)
+    return `rgba(${r},${g},${b},${alpha})`
+}
+
+function aplicarNombre() {
+    const name = (botName || "Fol").trim() || "Fol"
+    botName = name
+    document.title = name
+    document.querySelectorAll(".app-title, .sb-title").forEach(el => { el.textContent = name })
+    const emptyName = document.querySelector(".empty-name")
+    if (emptyName) emptyName.textContent = name
+    if (historial && historial[0]) {
+        historial[0].content = historial[0].content.replace(/Te llamas [^.]*\./, `Te llamas ${name}.`)
+    }
+    const inp = document.getElementById("set-name")
+    if (inp && inp.value !== name) inp.value = name
+}
+
 function aplicarCara(a) {
     const root = document.documentElement.style
     root.setProperty("--face-1", aclarar(a.face, 0.45))
@@ -110,6 +276,11 @@ function aplicarCara(a) {
     root.setProperty("--face-glow", a.glow)
     root.setProperty("--face-eye", a.eye)
     root.setProperty("--face-mouth", a.mouth)
+    root.setProperty("--accent", a.face)
+    root.setProperty("--accent-hi", aclarar(a.glow, 0.25))
+    root.setProperty("--accent-dim", oscurecer(a.face, 0.45))
+    root.setProperty("--accent-bg", rgba(a.face, 0.11))
+    root.setProperty("--accent-bg-strong", rgba(a.face, 0.2))
 
     document.querySelectorAll("#v-grad stop").forEach((stop, i) => {
         const colores = [
@@ -120,6 +291,7 @@ function aplicarCara(a) {
         ]
         stop.setAttribute("stop-color", colores[i] || a.face)
     })
+    if (window.RobotFace) RobotFace.updateAll({ colors: robotColors() })
 }
 
 function guardarCara() {
@@ -148,6 +320,13 @@ const PALETA_CARA = [
     "#4f86ff", "#8b7bff", "#ff7ac8", "#ffb86b",
     "#ff6b6b", "#d7ebff", "#f1ede6", "#06453f"
 ]
+
+const PALETAS_ROBOT = {
+    face: ["#2b49a3", "#c8372d", "#e2762a", "#e0ad1f", "#2f8f58", "#1f8189", "#6a45b8", "#d9558f", "#3a3d44", "#e6e6ea"],
+    glow: ["#93a6c8", "#c4c9d2", "#c9a45c", "#c27a52", "#2a2c31"],
+    mouth: ["#e8f2ff", "#7fe7ff", "#7dff9a", "#ffc46b", "#ff8fd0"],
+    eye: ["#06453f", "#04302c", "#0a0a0b", "#1a1a1f"]
+}
 
 function refrescarSwatches() {
     document.querySelectorAll(".color-swatches").forEach(box => {
@@ -202,6 +381,12 @@ ipcRenderer.send("ojos-activar")
 
 /* ========= ESTADOS FACIALES ========= */
 function setFaceState(state) {
+  if (tempTimer) { clearTimeout(tempTimer); tempTimer = null }
+  faceStateActual = state
+  document.body.dataset.faceState = state
+  aplicarEstadoRobot()
+  if (state === "idle") programarSueno()
+  else clearTimeout(sleepTimer)
   const core = document.getElementById("empty-core");
   if (!core) return;
   core.classList.remove("face-idle","face-thinking","face-searching","face-listening","face-speaking","face-working","face-happy","face-error","face-sleeping");
@@ -249,6 +434,89 @@ function programarParpadeo() {
         programarParpadeo()
     }, delay)
 }
+function textoParaVoz(texto) {
+    return (texto || "")
+        .replace(/<<<archivo:[\s\S]*?>>>/g, " ")
+        .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/```[\s\S]*?```/g, " ")
+        .replace(/[*_`#]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 900)
+}
+
+function hablarRespuesta(texto) {
+    const limpio = textoParaVoz(texto)
+    if (!limpio || !("speechSynthesis" in window)) {
+        setFaceState("idle")
+        return Promise.resolve()
+    }
+    const voces = speechSynthesis.getVoices()
+    if (!voces.length && !avisoVozMostrado) {
+        avisoVozMostrado = true
+        pushMensaje({ role: "assistant", text: "No hay voces del sistema disponibles. El dictado funciona, pero para escuchar las respuestas necesitas instalar una voz en español (en Linux: speech-dispatcher y espeak-ng)." })
+    }
+    return new Promise(resolve => {
+        const utterance = new SpeechSynthesisUtterance(limpio)
+        const es = voces.find(v => v.lang.toLowerCase().startsWith("es"))
+        if (es) utterance.voice = es
+        utterance.lang = es ? es.lang : "es-ES"
+        utterance.rate = 1.02
+        utterance.pitch = 1
+        let terminado = false
+        const fin = () => {
+            if (terminado) return
+            terminado = true
+            setFaceState("idle")
+            resolve()
+        }
+        utterance.onend = fin
+        utterance.onerror = fin
+        speechSynthesis.cancel()
+        setFaceState("speaking")
+        speechSynthesis.speak(utterance)
+        setTimeout(fin, 15000)
+    })
+}
+
+function programarSueno() {
+    clearTimeout(sleepTimer)
+    sleepTimer = setTimeout(() => {
+        if (faceStateActual === "idle" && !document.hidden) setFaceState("sleeping")
+    }, INACTIVIDAD_MS)
+}
+
+function setFaceStateTemporal(state, ms) {
+    setFaceState(state)
+    tempTimer = setTimeout(() => {
+        if (faceStateActual === state) setFaceState("idle")
+    }, ms)
+}
+
+function despertar() {
+    if (faceStateActual === "sleeping") setFaceState("idle")
+    else if (faceStateActual === "idle") programarSueno()
+}
+
+;["mousemove", "mousedown", "keydown", "input", "wheel", "touchstart"].forEach(evt => {
+    window.addEventListener(evt, despertar, { passive: true })
+})
+
+function sincronizarBotonVoz() {
+    voiceReplyBtn.classList.toggle("voice-on", vozRespuestas)
+    voiceReplyBtn.title = vozRespuestas ? "Responder en voz: activado" : "Responder en voz"
+}
+
+if (voiceReplyBtn) {
+    sincronizarBotonVoz()
+    voiceReplyBtn.addEventListener("click", () => {
+        vozRespuestas = !vozRespuestas
+        try { localStorage.setItem("fol.voiceReplies", vozRespuestas ? "1" : "0") } catch { }
+        sincronizarBotonVoz()
+    })
+}
+
 programarParpadeo()
 setFaceState("idle")
 
@@ -268,6 +536,8 @@ function nuevaConversacion() {
     curSession = null
     historial = [historial[0]]
     chatEl.innerHTML = emptyStateHtml()
+    aplicarNombre()
+    montarRobots()
     const dots = document.querySelector(".typing")
     if (dots) dots.remove()
 }
@@ -275,31 +545,7 @@ function nuevaConversacion() {
 function emptyStateHtml() {
     return `
     <div class="empty-state">
-        <div class="empty-aura">
-            <div class="empty-scene">
-                <div class="empty-orbit">
-                    <div id="empty-core" class="folio-core" style="position:absolute;top:50%;left:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;animation:pulse 3.2s ease-in-out infinite">
-                        <div class="eye-wrap">
-                            <div class="eye-core" id="empty-eyeL"></div>
-                            <div class="eye-core" id="empty-eyeR"></div>
-                        </div>
-                        <div style="position:absolute;top:18%;left:22%;width:34%;height:22%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 70%);filter:blur(2px)"></div>
-                    </div>
-                    <div class="ring" style="width:340px;height:340px;top:50%;left:50%;margin:-170px 0 0 -170px;transform:rotateX(70deg) rotateZ(0deg);animation:spinZ 9s linear infinite">
-                        <div class="ringband"></div>
-                        <div class="node" style="top:-15px;left:50%;margin-left:-24px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div>
-                        <div class="node" style="bottom:-15px;left:50%;margin-left:-24px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-                    </div>
-                    <div class="ring" style="width:300px;height:300px;top:50%;left:50%;margin:-150px 0 0 -150px;transform:rotateX(20deg) rotateY(70deg);animation:spinY 7s linear infinite">
-                        <div class="ringband" style="border-color:#8fd4ff"></div>
-                        <div class="node" style="top:50%;left:-15px;margin-top:-24px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></div>
-                        <div class="node" style="top:50%;right:-15px;margin-top:-24px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
-                    </div>
-                    <div style="position:absolute;top:50%;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#dff;box-shadow:0 0 18px 6px rgba(150,255,230,.9);z-index:5"></div>
-                </div>
-            </div>
-        </div>
-        <div style="font-size:13.5px; color:var(--text-mid); font-weight:600;">Fol</div>
+        <div class="empty-name"></div>
         <div style="font-size:12px; max-width:280px;">¿En qué puedo ayudarte?</div>
     </div>`
 }
@@ -400,7 +646,10 @@ mainEl.addEventListener("click", () => {
 })
 
 if (searchInput) {
-    searchInput.addEventListener("input", () => renderSesiones(searchInput.value))
+    searchInput.addEventListener("input", () => {
+        renderSesiones(searchInput.value)
+        setFaceStateTemporal("searching", 1100)
+    })
 }
 
 /* =============================================
@@ -410,6 +659,11 @@ EXPANDIR / CONTRAER (morph burbuja <-> panel)
 function abrirPanel() {
     if (expandida || morfando) return
     expandida = true
+    if (window.RobotFace) RobotFace.setMorph(true)
+    if (window.RobotFace) {
+        RobotFace.update("principal", { visible: false })
+        RobotFace.update("chat", { visible: true })
+    }
     contraerSidebar()
     ipcRenderer.send("expandir")
 }
@@ -423,8 +677,8 @@ ipcRenderer.on("expansion-size", (e, w, h, ox, oy) => {
     entidad.style.transition = "none"
     entidad.style.left = offX + "px"
     entidad.style.top = offY + "px"
-    entidad.style.width = "85px"
-    entidad.style.height = "85px"
+    entidad.style.width = tamanoBurbuja + "px"
+    entidad.style.height = tamanoBurbuja + "px"
     entidad.style.borderRadius = "50%"
 
     void entidad.offsetWidth
@@ -443,6 +697,7 @@ ipcRenderer.on("expansion-size", (e, w, h, ox, oy) => {
 
     setTimeout(() => {
         morfando = false
+        if (window.RobotFace) RobotFace.setMorph(false)
         if (expandida) input.focus()
     }, MORF_DURATION)
 })
@@ -451,11 +706,16 @@ function cerrarPanel() {
     if (!expandida || morfando) return
     expandida = false
     morfando = true
+    if (window.RobotFace) RobotFace.setMorph(true)
+    if (window.RobotFace) {
+        RobotFace.update("principal", { visible: true })
+        RobotFace.update("chat", { visible: false })
+    }
 
     entidad.style.left = offX + "px"
     entidad.style.top = offY + "px"
-    entidad.style.width = "85px"
-    entidad.style.height = "85px"
+    entidad.style.width = tamanoBurbuja + "px"
+    entidad.style.height = tamanoBurbuja + "px"
     entidad.style.borderRadius = "50%"
     entidad.classList.remove("open")
 
@@ -471,6 +731,7 @@ ipcRenderer.on("collapse-done", () => {
     void entidad.offsetWidth
     entidad.style.transition = ""
     morfando = false
+    if (window.RobotFace) RobotFace.setMorph(false)
 })
 
 minBtn.addEventListener("click", cerrarPanel)
@@ -550,6 +811,13 @@ window.addEventListener("mouseup", () => {
     dragging = false
     if (!moved) {
         abrirPanel()
+    }
+})
+
+window.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "r") {
+        e.preventDefault()
+        ipcRenderer.send("resetear-posicion")
     }
 })
 
@@ -662,7 +930,7 @@ function renderMessage(m) {
     } else {
         const name = document.createElement("div")
         name.className = "msg-name"
-        name.textContent = "Fol"
+        name.textContent = botName
         body.appendChild(name)
 
         const t = document.createElement("div")
@@ -729,6 +997,7 @@ chatEl.addEventListener("click", async (e) => {
     if (dl.dataset.cargando) return
     dl.dataset.cargando = "1"
     dl.classList.add("descargando")
+    setFaceStateTemporal("working", 1300)
     const mostrarEstado = (texto) => {
         const s = document.createElement("span")
         s.className = "dl-status"
@@ -836,8 +1105,7 @@ async function preguntarGroq(mensajes, onToken) {
         historial.push({ role: "assistant", content: respuesta })
         return respuesta
     } catch (err) {
-        setFaceState("error")
-        setTimeout(()=>setFaceState("idle"), 1000)
+        setFaceStateTemporal("error", 1000)
         return "❌ " + err.message
     }
 }
@@ -863,7 +1131,8 @@ async function enviarMensaje() {
     const inner = document.getElementById("chat-inner")
     const typingWrap = document.createElement("div")
     typingWrap.className = "msg assistant"
-    typingWrap.innerHTML = `<div class="msg-avatar">${I.bot}</div><div class="msg-body"><div class="msg-name">Fol</div><div class="typing"><span></span><span></span><span></span></div></div>`
+    typingWrap.innerHTML = `<div class="msg-avatar">${I.bot}</div><div class="msg-body"><div class="msg-name"></div><div class="typing"><span></span><span></span><span></span></div></div>`
+    typingWrap.querySelector(".msg-name").textContent = botName
     inner.appendChild(typingWrap)
     chatEl.scrollTop = chatEl.scrollHeight
 
@@ -883,11 +1152,17 @@ async function enviarMensaje() {
 
     const typingEl = typingWrap.querySelector(".typing")
     if (typingEl) typingEl.replaceWith(textEl)
-    textEl.innerHTML = toHtml(acumulado || respuesta)
+    const textoRespuesta = acumulado || respuesta
+    textEl.innerHTML = toHtml(textoRespuesta)
     chatEl.scrollTop = chatEl.scrollHeight
-    setFaceState("idle")
+    if (hablarUnaVez || vozRespuestas) {
+        hablarUnaVez = false
+        await hablarRespuesta(textoRespuesta)
+    } else {
+        setFaceStateTemporal("happy", 1200)
+    }
     if (curSession) {
-        curSession.msgs.push({ role: "assistant", text: acumulado || respuesta })
+        curSession.msgs.push({ role: "assistant", text: textoRespuesta })
         guardarSesiones()
         renderSesiones(searchInput ? searchInput.value : "")
     }
@@ -900,6 +1175,13 @@ VOZ (transcripción Whisper de Groq)
 let mediaRec = null
 let micChunks = []
 let grabando = false
+let audioCtx = null
+let analyser = null
+let silencioDesde = null
+let rafSilencio = null
+let nivelMax = 0
+
+micBtn.title = "Hablar (se envía al dejar de hablar)"
 
 micBtn.addEventListener("click", async () => {
     if (!API_KEY) {
@@ -917,16 +1199,61 @@ micBtn.addEventListener("click", async () => {
         setFaceState("listening")
         micBtn.classList.add("grabando")
         micChunks = []
+        nivelMax = 0
         mediaRec.ondataavailable = e => { if (e.data.size) micChunks.push(e.data) }
+        const AudioContextCtor = window.AudioContext || window.webkitAudioContext
+        if (AudioContextCtor) {
+            try {
+                audioCtx = new AudioContextCtor()
+                const source = audioCtx.createMediaStreamSource(stream)
+                analyser = audioCtx.createAnalyser()
+                analyser.fftSize = 512
+                source.connect(analyser)
+                const datos = new Uint8Array(analyser.fftSize)
+                silencioDesde = performance.now()
+                const monitorSilencio = () => {
+                    if (!grabando) return
+                    analyser.getByteTimeDomainData(datos)
+                    let suma = 0
+                    for (let i = 0; i < datos.length; i++) {
+                        const v = (datos[i] - 128) / 128
+                        suma += v * v
+                    }
+                    const nivel = Math.sqrt(suma / datos.length)
+                    if (nivel > nivelMax) nivelMax = nivel
+                    const ahora = performance.now()
+                    if (nivel > 0.018) silencioDesde = ahora
+                    else if (ahora - (silencioDesde || ahora) > 1600) {
+                        grabando = false
+                        mediaRec.stop()
+                        return
+                    }
+                    rafSilencio = requestAnimationFrame(monitorSilencio)
+                }
+                rafSilencio = requestAnimationFrame(monitorSilencio)
+            } catch { }
+        }
         mediaRec.onstop = async () => {
             grabando = false
+            if (rafSilencio) cancelAnimationFrame(rafSilencio)
+            rafSilencio = null
+            if (audioCtx) audioCtx.close().catch(() => { })
+            audioCtx = null
+            analyser = null
+            silencioDesde = null
             micBtn.classList.remove("grabando")
             stream.getTracks().forEach(t => t.stop())
             setFaceState("idle")
+            if (nivelMax < 0.02) {
+                setFaceStateTemporal("error", 1000)
+                pushMensaje({ role: "assistant", text: "No detecté voz en el micrófono. Revisa el permiso y que esté seleccionado el micrófono correcto." })
+                return
+            }
             const blob = new Blob(micChunks, { type: "audio/webm" })
             const fd = new FormData()
             fd.append("file", blob, "audio.webm")
             fd.append("model", "whisper-large-v3-turbo")
+            fd.append("language", "es")
             try {
                 const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
                     method: "POST",
@@ -941,13 +1268,16 @@ micBtn.addEventListener("click", async () => {
                 input.style.height = "auto"
                 input.style.height = Math.min(input.scrollHeight, 160) + "px"
                 sendBtn.disabled = false
+                hablarUnaVez = true
                 setFaceState("thinking"); enviarMensaje()
             } catch (err) {
+                setFaceStateTemporal("error", 1000)
                 pushMensaje({ role: "user", text: "❌ " + err.message })
             }
         }
-        mediaRec.start()
+        mediaRec.start(100)
     } catch (err) {
+        setFaceStateTemporal("error", 1000)
         pushMensaje({ role: "user", text: "❌ Micrófono no disponible: " + err.message })
     }
 })
@@ -963,10 +1293,14 @@ function abrirAjustes() {
     const keyInput = document.getElementById("set-apikey")
     if (keyInput) keyInput.value = API_KEY || ""
     if (settingsOverlay) settingsOverlay.classList.add("show")
+    montarPreview()
 }
 
 function cerrarAjustes() {
     if (settingsOverlay) settingsOverlay.classList.remove("show")
+    if (window.RobotFace) RobotFace.destroy("preview")
+    const host = document.getElementById("settings-preview")
+    if (host) delete host.dataset.mounted
 }
 
 const settingsBtn = document.getElementById("settings-btn")
@@ -982,9 +1316,72 @@ document.getElementById("settings-done")?.addEventListener("click", cerrarAjuste
 
 document.getElementById("settings-reset")?.addEventListener("click", () => {
     faceSettings = { ...FACE_DEFAULTS }
+    faceStyle = "robot"
+    robotShape = "rectangle"
+    robotConfig = { ...ROBOT_DEFAULTS }
+    botName = "Fol"
+    try { localStorage.setItem("fol.name", botName) } catch { }
+    aplicarNombre()
+    estadoPreview = "auto"
+    document.querySelectorAll("#robot-state-grid .style-option").forEach(b => {
+        b.classList.toggle("selected", b.dataset.state === "auto")
+    })
+    guardarRobotConfig()
     aplicarCara(faceSettings)
+    aplicarEstilo()
     sincronizarInputsCara()
     guardarCara()
+})
+
+document.querySelectorAll("#face-style .style-option").forEach(b => {
+    b.addEventListener("click", () => {
+        faceStyle = b.dataset.style
+        aplicarEstilo()
+    })
+})
+
+document.querySelectorAll("#robot-shape .style-option").forEach(b => {
+    b.addEventListener("click", () => {
+        robotShape = b.dataset.shape
+        try { localStorage.setItem("fol.robot.shape", robotShape) } catch { }
+        aplicarEstilo()
+    })
+})
+
+function guardarRobotConfig() {
+    try { localStorage.setItem("fol.robot", JSON.stringify(robotConfig)) } catch { }
+    aplicarEstilo()
+}
+
+document.querySelectorAll("#robot-antenna .style-option").forEach(b => {
+    b.addEventListener("click", () => {
+        robotConfig.antenna = b.dataset.antenna === "1"
+        guardarRobotConfig()
+    })
+})
+
+document.querySelectorAll("#robot-speed .style-option").forEach(b => {
+    b.addEventListener("click", () => {
+        robotConfig.speed = Number(b.dataset.speed)
+        guardarRobotConfig()
+    })
+})
+
+document.querySelectorAll("#robot-play .style-option").forEach(b => {
+    b.addEventListener("click", () => {
+        robotConfig.paused = b.dataset.pause === "1"
+        guardarRobotConfig()
+    })
+})
+
+document.querySelectorAll("#robot-state-grid .style-option").forEach(b => {
+    b.addEventListener("click", () => {
+        estadoPreview = b.dataset.state
+        document.querySelectorAll("#robot-state-grid .style-option").forEach(x => {
+            x.classList.toggle("selected", x === b)
+        })
+        aplicarEstadoRobot()
+    })
 })
 
 settingsOverlay?.addEventListener("click", (e) => {
@@ -1021,7 +1418,6 @@ if (saveKeyBtn) {
 const CAMPOS_CARA = [
     ["set-face", "face"],
     ["set-glow", "glow"],
-    ["set-eye", "eye"],
     ["set-mouth", "mouth"]
 ]
 
@@ -1051,35 +1447,42 @@ CAMPOS_CARA.forEach(([id, clave]) => {
     })
 })
 
-document.querySelectorAll(".color-swatches").forEach(box => {
-    const input = document.getElementById(box.dataset.target)
-    const par = CAMPOS_CARA.find(([id]) => id === box.dataset.target)
-    if (!input || !par) return
-    const clave = par[1]
-
-    PALETA_CARA.forEach(color => {
-        const b = document.createElement("button")
-        b.type = "button"
-        b.className = "color-swatch"
-        b.style.background = color
-        b.dataset.color = color
-        b.title = color
-        b.addEventListener("click", () => {
-            input.value = color
-            faceSettings[clave] = color
-            aplicarCara(faceSettings)
-            guardarCara()
-            refrescarSwatches()
+function pintarSwatches() {
+    document.querySelectorAll(".color-swatches").forEach(box => {
+        const input = document.getElementById(box.dataset.target)
+        const par = CAMPOS_CARA.find(([id]) => id === box.dataset.target)
+        if (!input || !par) return
+        const clave = par[1]
+        box.innerHTML = ""
+        paletaDe(clave).forEach(color => {
+            const b = document.createElement("button")
+            b.type = "button"
+            b.className = "color-swatch"
+            b.style.background = color
+            b.dataset.color = color
+            b.title = color
+            b.addEventListener("click", () => {
+                input.value = color
+                faceSettings[clave] = color
+                aplicarCara(faceSettings)
+                guardarCara()
+                refrescarSwatches()
+            })
+            box.appendChild(b)
         })
-        box.appendChild(b)
     })
-})
+    refrescarSwatches()
+}
+pintarSwatches()
 
 /* =============================================
 INIT
 ============================================= */
 
 cargarCara()
+aplicarNombre()
+aplicarEstilo()
+montarRobots()
 cargarApiKey()
 chatEl.innerHTML = emptyStateHtml()
 renderSesiones("")

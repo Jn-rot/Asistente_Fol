@@ -22,48 +22,10 @@
 
         <div class="entidad" id="entidad">
 
-            <!-- Cara: AURA -->
+            <!-- Cara: ROBOT -->
             <div class="cara">
 
-                <div class="aura-wrap">
-
-                    <div id="scene" style="width:480px;height:480px;perspective:1200px;position:relative">
-                        <div id="orbit" style="width:100%;height:100%;position:relative;transform-style:preserve-3d">
-
-                            <div id="core" class="folio-core" style="position:absolute;top:50%;left:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;animation:pulse 3.2s ease-in-out infinite">
-<div class="eye-wrap">
-                                    <div class="eye-core" id="eyeL"></div>
-                                    <div class="eye-core" id="eyeR"></div>
-                                </div>
-                                <div class="face-indicators">
-                            <div class="face-scan" style="display:none"></div>
-                            <div class="face-dots" style="display:none"><span class="face-dot"></span><span class="face-dot"></span><span class="face-dot"></span></div>
-                            <div class="face-eq" style="display:none"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
-                            <div class="face-bar" style="display:none"></div>
-                            <div class="face-z" style="display:none"><span>Z</span><span>Z</span></div>
-                            <div class="face-mouth mouth"></div>
-                            <div class="eye-x" style="display:none"></div>
-                        </div>
-                                                <div style="position:absolute;top:18%;left:22%;width:34%;height:22%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 70%);filter:blur(2px)"></div>
-                            </div>
-
-                            <div class="ring" style="width:340px;height:340px;top:50%;left:50%;margin:-170px 0 0 -170px;transform:rotateX(70deg) rotateZ(0deg);animation:spinZ 9s linear infinite">
-                                <div class="ringband"></div>
-                                <div class="node" style="top:-15px;left:50%;margin-left:-24px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div>
-                                <div class="node" style="bottom:-15px;left:50%;margin-left:-24px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-                            </div>
-
-                            <div class="ring" style="width:300px;height:300px;top:50%;left:50%;margin:-150px 0 0 -150px;transform:rotateX(20deg) rotateY(70deg);animation:spinY 7s linear infinite">
-                                <div class="ringband" style="border-color:#8fd4ff"></div>
-                                <div class="node" style="top:50%;left:-15px;margin-top:-24px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></div>
-                                <div class="node" style="top:50%;right:-15px;margin-top:-24px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
-                            </div>
-
-                            <div style="position:absolute;top:50%;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#dff;box-shadow:0 0 18px 6px rgba(150,255,230,.9);z-index:5"></div>
-                        </div>
-                    </div>
-
-                </div>
+                <div id="robot-host" class="robot-host"></div>
 
             </div>
 
@@ -144,6 +106,7 @@
                             </div>
                         </div>
 
+                        <div id="robot-chat-host" class="robot-chat-host"></div>
                         <div id="chat"></div>
 
                         <div id="input-area">
@@ -152,8 +115,11 @@
                                     <textarea id="msg-input" rows="1" placeholder="Escribe tu mensaje..."></textarea>
                                     <div class="input-toolbar">
                                         <div class="input-toolbar-left">
-                                            <button class="icon-btn" id="mic" title="Hablar">
+                                            <button class="icon-btn" id="mic" title="Hablar (se envía al dejar de hablar)">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 22h8"/></svg>
+                                            </button>
+                                            <button class="icon-btn" id="voice-reply" title="Responder en voz">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
                                             </button>
                                         </div>
                                         <button class="send-btn" id="send-btn" disabled>
@@ -171,10 +137,74 @@
                 <div id="settings-overlay" class="settings-overlay">
                     <div class="settings-card">
                         <div class="settings-head">
-                            <div class="settings-title">Ajustes de la cara</div>
+                            <div>
+                                <div class="settings-title">Ajustes</div>
+                                <div class="settings-sub">Cara, estilo y API</div>
+                            </div>
                             <button class="icon-btn" id="settings-close" title="Cerrar">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
                             </button>
+                        </div>
+                        <div class="settings-field">
+                            <div class="settings-row">
+                                <label for="set-name">Nombre</label>
+                                <input class="name-input" id="set-name" value="Fol" maxlength="20" spellcheck="false" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="settings-field">
+                            <div class="settings-row">
+                                <label>Forma del robot</label>
+                            </div>
+                            <div class="style-switch" id="robot-shape">
+                                <button type="button" data-shape="rectangle" class="style-option selected">TV</button>
+                                <button type="button" data-shape="square" class="style-option">Cuadrado</button>
+                                <button type="button" data-shape="circle" class="style-option">Círculo</button>
+                                <button type="button" data-shape="hexagon" class="style-option">Hexágono</button>
+                            </div>
+                        </div>
+                        <div class="settings-field" id="robot-extra">
+                            <div class="settings-preview" id="settings-preview"></div>
+                            <div class="settings-row">
+                                <label>Antena</label>
+                                <div class="style-switch" id="robot-antenna">
+                                    <button type="button" data-antenna="1" class="style-option selected">On</button>
+                                    <button type="button" data-antenna="0" class="style-option">Off</button>
+                                </div>
+                            </div>
+                            <div class="settings-row">
+                                <label>Velocidad</label>
+                                <div class="style-switch" id="robot-speed">
+                                    <button type="button" data-speed="0.5" class="style-option">0.5×</button>
+                                    <button type="button" data-speed="1" class="style-option selected">1×</button>
+                                    <button type="button" data-speed="1.5" class="style-option">1.5×</button>
+                                    <button type="button" data-speed="2" class="style-option">2×</button>
+                                </div>
+                            </div>
+                            <div class="settings-row">
+                                <label>Animación</label>
+                                <div class="style-switch" id="robot-play">
+                                    <button type="button" data-pause="0" class="style-option selected">Play</button>
+                                    <button type="button" data-pause="1" class="style-option">Pausa</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="settings-field" id="robot-states">
+                            <div class="settings-row">
+                                <label>Estado de prueba</label>
+                            </div>
+                            <div class="state-grid" id="robot-state-grid">
+                                <button type="button" data-state="auto" class="style-option selected">Auto</button>
+                                <button type="button" data-state="idle" class="style-option">Idle</button>
+                                <button type="button" data-state="thinking" class="style-option">Pensando</button>
+                                <button type="button" data-state="searching" class="style-option">Buscando</button>
+                                <button type="button" data-state="listening" class="style-option">Escuchando</button>
+                                <button type="button" data-state="speaking" class="style-option">Hablando</button>
+                                <button type="button" data-state="working" class="style-option">Trabajando</button>
+                                <button type="button" data-state="happy" class="style-option">Feliz</button>
+                                <button type="button" data-state="error" class="style-option">Error</button>
+                                <button type="button" data-state="sleeping" class="style-option">Durmiendo</button>
+                            </div>
                         </div>
                         <div class="settings-field">
                             <div class="settings-row">
@@ -189,13 +219,6 @@
                                 <input type="text" class="color-hex" id="set-glow" value="#3cf0d2" spellcheck="false" maxlength="7" autocomplete="off">
                             </div>
                             <div class="color-swatches" data-target="set-glow"></div>
-                        </div>
-                        <div class="settings-field">
-                            <div class="settings-row">
-                                <label for="set-eye">Ojos</label>
-                                <input type="text" class="color-hex" id="set-eye" value="#06453f" spellcheck="false" maxlength="7" autocomplete="off">
-                            </div>
-                            <div class="color-swatches" data-target="set-eye"></div>
                         </div>
                         <div class="settings-field">
                             <div class="settings-row">
@@ -230,6 +253,8 @@
 
     </div>
 
+    <script src="js/robot-core.js"></script>
+    <script src="js/robot-face.js"></script>
     <script src="js/chat.js"></script>
 </body>
 

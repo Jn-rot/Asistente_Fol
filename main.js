@@ -4,12 +4,18 @@ const {
     ipcMain,
     screen,
     dialog,
-    safeStorage
+    safeStorage,
+    globalShortcut
 } = require("electron")
 
 const fs = require("fs")
 const path = require("path")
 const { execFile } = require("child_process")
+
+if (process.platform === "linux" && process.env.DISPLAY) {
+    app.commandLine.appendSwitch("ozone-platform", "x11")
+    app.commandLine.appendSwitch("ignore-gpu-blocklist")
+}
 
 let autoUpdater = null
 try {
@@ -18,7 +24,6 @@ try {
     console.warn("[updater] electron-updater no disponible:", err && err.message)
 }
 
-app.disableHardwareAcceleration()
 
 function aplicarReglasHyprland() {
     if (process.platform !== "linux") return
@@ -45,13 +50,26 @@ function aplicarReglasHyprland() {
 let win
 
 let isExpanded = false
+let tamanoBurbuja = 85
 
 let savedPosition = {
 x: null,
 y: null
 }
 
+let posicionOriginal = {
+x: null,
+y: null
+}
+
 let pendingExpand = null
+
+function resetearPosicion() {
+    if (!win || win.isDestroyed()) return
+    const p = isExpanded && savedPosition.x !== null ? savedPosition : posicionOriginal
+    if (!p || p.x === null) return
+    win.setPosition(Math.round(p.x), Math.round(p.y))
+}
 
 function createWindow() {
 
@@ -114,8 +132,12 @@ win.once("ready-to-show", () => {
     win.show()
     setTimeout(() => {
         if (!win || win.isDestroyed() || isExpanded) return
+        const [w, h] = win.getSize()
+        const nx = ax + sw - 40 - w
+        const ny = ay + sh - 40 - h
         const [cx, cy] = win.getPosition()
-        if (cx !== x0 || cy !== y0) win.setPosition(x0, y0)
+        if (cx !== nx || cy !== ny) win.setPosition(nx, ny)
+        posicionOriginal = { x: nx, y: ny }
     }, 150)
 })
 
@@ -124,6 +146,10 @@ win.once("ready-to-show", () => {
 app.whenReady().then(() => {
     aplicarReglasHyprland()
     createWindow()
+
+    if (!globalShortcut.register("Control+Alt+R", resetearPosicion)) {
+        console.warn("[main] no se pudo registrar Ctrl+Alt+R global")
+    }
 
     if (autoUpdater && app.isPackaged) {
         autoUpdater.autoDownload = true
@@ -144,18 +170,41 @@ ipcMain.on(
 "move-window",
 (e, dx, dy) => {
 
-    if (!win) return
+    if (!win || win.isDestroyed()) return
 
-    const [x, y] =
-        win.getPosition()
+    const [x, y] = win.getPosition()
+    const [w, h] = win.getSize()
+    const { x: ax, y: ay, width: sw, height: sh } =
+        screen.getDisplayNearestPoint({ x: x + w / 2, y: y + h / 2 }).workArea
 
-    win.setPosition(
-        x + dx,
-        y + dy
-    )
+    const visible = 60
+    const nx = Math.max(ax - w + visible, Math.min(x + dx, ax + sw - visible))
+    const ny = Math.max(ay - h + visible, Math.min(y + dy, ay + sh - visible))
+
+    win.setPosition(Math.round(nx), Math.round(ny))
 }
 
 )
+
+ipcMain.on("resetear-posicion", resetearPosicion)
+
+/* =========================
+ESTILO DE CARA (burbuja mas grande para el robot)
+========================= */
+
+ipcMain.on("estilo-cara", (e, estilo) => {
+    if (!win || win.isDestroyed()) return
+    const size = estilo === "robot" ? 160 : 85
+    tamanoBurbuja = size
+    if (isExpanded) return
+    const [w, h] = win.getSize()
+    const [x, y] = win.getPosition()
+    const nx = x + w - size
+    const ny = y + h - size
+    win.setMinimumSize(size, size)
+    win.setMaximumSize(size, size)
+    win.setBounds({ x: nx, y: ny, width: size, height: size })
+})
 
 /* =========================
 EXPANDIR
@@ -248,12 +297,12 @@ ipcMain.on(
     if (!win) return
     if (!isExpanded) return
 
-    win.setMinimumSize(85, 85)
-    win.setMaximumSize(85, 85)
+    win.setMinimumSize(tamanoBurbuja, tamanoBurbuja)
+    win.setMaximumSize(tamanoBurbuja, tamanoBurbuja)
     win.webContents.setZoomFactor(1)
     win.setBounds({
-        width: 85,
-        height: 85,
+        width: tamanoBurbuja,
+        height: tamanoBurbuja,
         x: Math.round(savedPosition.x),
         y: Math.round(savedPosition.y)
     })
@@ -470,6 +519,10 @@ ipcMain.handle("apikey-guardar", (e, key) => {
 /* =========================
 CERRAR APP
 ========================= */
+
+app.on("will-quit", () => {
+    globalShortcut.unregisterAll()
+})
 
 app.on(
 "window-all-closed",

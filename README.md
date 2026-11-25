@@ -77,7 +77,7 @@ flowchart LR
 | --- | --- |
 | Interfaz | Burbuja flotante, morph a panel, barra lateral y búsqueda de sesiones |
 | Chat | Respuestas en streaming mediante Groq (`openai/gpt-oss-120b`) |
-| Voz | Dictado con `whisper-large-v3-turbo` |
+| Voz | Dictado con `whisper-large-v3-turbo` y respuestas habladas opcionales |
 | Imágenes | Generación vía Pollinations y descarga directa |
 | Archivos | Bloques descargables generados por el asistente |
 | Sesiones | Creación, eliminación y búsqueda; guardado local cifrado |
@@ -167,6 +167,12 @@ module.exports = { API_KEY }
 `config.js` está ignorado por Git y excluido del empaquetado.
 
 </details>
+
+### Respuestas en voz
+
+El botón de altavoz junto al micrófono activa que Fol responda hablando a todos los mensajes. Cuando usas el micrófono, Fol responde en voz una vez aunque el botón esté desactivado.
+
+Las respuestas usan las voces del sistema. Si no hay voces en español instaladas, el dictado seguirá funcionando pero no se escuchará audio. En Linux puedes instalar `speech-dispatcher` y `espeak-ng`.
 
 ---
 
