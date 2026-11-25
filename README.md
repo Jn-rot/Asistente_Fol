@@ -43,6 +43,9 @@ Los instaladores se publican en **GitHub Releases**.
 > [!WARNING]
 > Los instaladores **no incluyen ninguna API key**. Configura una clave propia desde **Ajustes** la primera vez que abras la app.
 
+> [!TIP]
+> En Windows, el navegador o SmartScreen pueden mostrar una advertencia de “archivo no reconocido” mientras el instalador gana reputación. Si descargaste desde este repositorio, elige **Más información → Ejecutar de todas formas**. Las compilaciones firmadas digitalmente reducen esa advertencia.
+
 ---
 
 ## Qué es Fol

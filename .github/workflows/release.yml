@@ -19,6 +19,11 @@ jobs:
           - os: windows-latest
             target: --win
     runs-on: ${{ matrix.os }}
+    # WINDOWS_CSC_LINK: base64 del .pfx/.p12 (o data:application/x-pkcs12;base64,...)
+    # WINDOWS_CSC_PASSWORD: contraseña del certificado. Nunca versionar el certificado.
+    env:
+      WIN_CSC_LINK_SECRET: ${{ secrets.WINDOWS_CSC_LINK }}
+      WIN_CSC_PASSWORD_SECRET: ${{ secrets.WINDOWS_CSC_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +34,13 @@ jobs:
 
       - name: Instalar dependencias
         run: npm ci
+
+      - name: Preparar firma de Windows
+        if: ${{ matrix.target == '--win' && env.WIN_CSC_LINK_SECRET != '' }}
+        shell: bash
+        run: |
+          printf 'WIN_CSC_LINK=%s\n' "$WIN_CSC_LINK_SECRET" >> "$GITHUB_ENV"
+          printf 'WIN_CSC_KEY_PASSWORD=%s\n' "$WIN_CSC_PASSWORD_SECRET" >> "$GITHUB_ENV"
 
       - name: Compilar y publicar
         env:

@@ -58,6 +58,9 @@
     "win": {
       "target": [
         "nsis"
+      ],
+      "signingHashAlgorithms": [
+        "sha256"
       ]
     },
     "nsis": {
