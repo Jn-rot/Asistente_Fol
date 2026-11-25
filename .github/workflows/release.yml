@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build:
+    environment: release
     strategy:
       fail-fast: false
       matrix:
