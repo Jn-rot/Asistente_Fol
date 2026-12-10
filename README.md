@@ -4,7 +4,7 @@
 
 **Asistente de escritorio flotante con chat, voz, imágenes y sesiones locales cifradas.**
 
-`v1.0.5` · Electron · Groq · Whisper · Pollinations
+`v1.1.0` · Electron · Three.js · Groq · Whisper · Pollinations
 
 </div>
 
@@ -16,6 +16,7 @@
 - [Qué es Fol](#qué-es-fol)
 - [Características](#características)
 - [La cara de Fol](#la-cara-de-fol)
+- [Formas 3D](#formas-3d)
 - [Inicio rápido](#inicio-rápido)
 - [Configuración](#configuración)
 - [Uso](#uso)
@@ -28,14 +29,13 @@
 
 ## Descargas
 
-Los instaladores se publican en **GitHub Releases**.
+Los instaladores se publican en **GitHub Releases**. Descarga la última versión publicada desde **[Releases](https://github.com/Jn-rot/Asistente_Fol/releases/latest)**.
 
-| Plataforma | Archivo | Enlace |
-| --- | --- | --- |
-| Windows | `Fol-Setup-1.0.5.exe` | [Descargar](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.0.5/Fol-Setup-1.0.5.exe) |
-| Linux AppImage | `Fol-1.0.5.AppImage` | [Descargar](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.0.5/Fol-1.0.5.AppImage) |
-| Linux Debian | `Fol-1.0.5.deb` | [Descargar](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.0.5/Fol-1.0.5.deb) |
-| Versiones | Todas | [Releases](https://github.com/Jn-rot/Asistente_Fol/releases) |
+| Plataforma | Archivo |
+| --- | --- |
+| Windows | `Fol-Setup-<versión>.exe` |
+| Linux AppImage | `Fol-<versión>.AppImage` |
+| Linux Debian | `Fol-<versión>.deb` |
 
 > [!NOTE]
 > El ejecutable, el acceso directo y el icono de la aplicación llevan el nombre **Fol**. En Linux, el paquete `.deb` instala un lanzador visible en el menú de aplicaciones.
@@ -62,6 +62,8 @@ flowchart LR
     B --> G[Descarga de archivos]
 ```
 
+![Panel de Fol con Lumen](docs/capturas/panel-3d.png)
+
 <details>
 <summary>Privacidad de principio a fin</summary>
 
@@ -84,7 +86,7 @@ flowchart LR
 | Imágenes | Generación vía Pollinations y descarga directa |
 | Archivos | Bloques descargables generados por el asistente |
 | Sesiones | Creación, eliminación y búsqueda; guardado local cifrado |
-| Ajustes | API key, nombre, aspecto de la cara y preferencias visuales |
+| Ajustes | API key, nombre, aspecto de la cara, 4 formas 2D y 5 robots 3D |
 | Actualizaciones | Autoactualización desde GitHub Releases con `electron-updater` |
 
 ---
@@ -96,7 +98,7 @@ Fol puede mostrar una cara robot con más personalidad: nombre propio, forma, co
 ### Ajustes de la cara robot
 
 - **Nombre:** cambia el título de la app, la barra lateral y el nombre en los mensajes.
-- **Forma:** TV, cuadrado, círculo o hexágono.
+- **Forma:** TV, cuadrado, círculo, hexágono, Lumen, Pixel, Prisma, Mochi o Polar.
 - **Colores:** carcasa, borde/antena y pantalla LED.
 - **Antena:** activable o desactivable.
 - **Velocidad y pausa:** control del ritmo de animación.
@@ -116,6 +118,34 @@ Fol puede mostrar una cara robot con más personalidad: nombre propio, forma, co
 | `error` | Fallo de API, micrófono o transcripción |
 | `sleeping` | Tras 90 segundos de inactividad; cualquier movimiento lo despierta |
 
+<details>
+<summary>Estados extra</summary>
+
+`calm`, `laugh`, `love`, `wink`, `star`, `wow`, `curious`, `sus`, `smug`, `angry`, `sad`, `cry`, `tired`, `dizzy`, `scan` y `loading`.
+
+</details>
+
+---
+
+## Formas 3D
+
+Además de las cuatro formas 2D, Fol incluye cinco robots 3D con materiales, luces y expresiones propias. Se renderizan dentro de la misma burbuja/panel y sobre fondo transparente: sin fondo, suelo, partículas ni decoración externa.
+
+| Forma | Estilo |
+| --- | --- |
+| **Lumen** | Huevo de cerámica perlada con pantalla LCD cian |
+| **Pixel** | Cabeza redondeada color arena con matriz LED ámbar |
+| **Prisma** | Orbe iridiscente con pantalla neón |
+| **Mochi** | Gatita rosada con pantalla violeta |
+| **Polar** | Pingüino azul con bufanda coral |
+
+![Formas 3D de Fol](docs/capturas/formas-3d.png)
+
+![Ajustes con las formas 3D](docs/capturas/ajustes-formas-3d.png)
+
+> [!NOTE]
+> Lumen y Prisma no dibujan anillos orbitales: así el modelo completo queda dentro del encuadre en todos los tamaños de burbuja.
+
 ---
 
 ## Inicio rápido
@@ -130,14 +160,14 @@ chmod +x Fol-*.AppImage
 ### Linux Debian
 
 ```bash
-sudo apt install ./Fol-1.0.5.deb
+sudo apt install ./Fol-<versión>.deb
 ```
 
 Después abre **Fol** desde el menú de aplicaciones.
 
 ### Windows
 
-1. Descarga `Fol-Setup-1.0.5.exe`.
+1. Descarga `Fol-Setup-<versión>.exe`.
 2. Ejecuta el instalador.
 3. Si aparece SmartScreen, elige **Más información → Ejecutar de todas formas**.
 
@@ -207,6 +237,7 @@ npm start
 | Script | Descripción |
 | --- | --- |
 | `npm start` | Ejecuta la app en modo desarrollo |
+| `npm run build:robot3d` | Regenera `js/robot3d.bundle.js` desde `src/robot3d/engine.js` |
 | `npm run dist:linux` | Genera AppImage y `.deb` |
 | `npm run dist:win` | Genera instalador NSIS |
 | `npm run dist` | Genera Linux y Windows |
@@ -231,8 +262,12 @@ Asistente_Fol/
 │   └── face.css            # Expresiones
 ├── js/
 │   ├── chat.js             # Chat, sesiones, voz y ajustes
-│   ├── robot-core.js       # Renderer de la cara robot
-│   └── robot-face.js       # Adaptador de animación
+│   ├── robot-core.js       # Renderer 2D de la cara robot
+│   ├── robot3d.bundle.js   # Bundle de los robots 3D
+│   └── robot-face.js       # Adaptador de animación 2D/3D
+├── src/
+│   └── robot3d/engine.js   # Fuente Three.js de Lumen, Pixel, Prisma, Mochi y Polar
+├── docs/capturas/          # Capturas usadas en este README
 └── .github/workflows/      # Publicación de releases
 ```
 
@@ -241,7 +276,8 @@ Asistente_Fol/
 ## Créditos
 
 - Interfaz y app: Jannel ([Jn-rot](https://github.com/Jn-rot)).
-- Renderer robot basado en robot-heads, MIT © 2026 Fayaz Ahmed.
+- Renderer robot 2D basado en robot-heads, MIT © 2026 Fayaz Ahmed.
+- Diseños 3D Lumen, Pixel, Prisma, Mochi y Polar adaptados del renderer original del proyecto.
 
 ---
 
