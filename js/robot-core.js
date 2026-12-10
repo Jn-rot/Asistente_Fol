@@ -477,6 +477,136 @@ var RobotCore = (() => {
             this.nextNod = t + 5 + rand() * 4;
           }
           break;
+        case "calm":
+          yaw = Math.sin(t * 0.45) * 0.08;
+          pitch = 0.02 + Math.sin(t * 0.8) * 0.015;
+          roll = Math.sin(t * 0.5) * 0.04;
+          freq = 0.7;
+          damping = 0.8;
+          break;
+        case "laugh":
+          yaw = Math.sin(t * 4.2) * 0.16;
+          pitch = 0.1;
+          roll = Math.sin(t * 8.4) * 0.14;
+          bob += Math.abs(Math.sin(t * 9)) * 0.018;
+          freq = 2.6;
+          if (t > this.nextHop) {
+            this.hop(0.16, rand() < 0.5 ? 1 : -1);
+            this.nextHop = t + 0.9 + rand() * 0.5;
+          }
+          break;
+        case "love":
+          yaw = Math.sin(t * 1.6) * 0.12;
+          pitch = 0.07;
+          roll = Math.sin(t * 1.6 + 0.6) * 0.1;
+          bob += Math.sin(t * 3) * 0.004;
+          freq = 0.9;
+          break;
+        case "wink":
+          yaw = Math.sin(t * 1.4) * 0.1;
+          pitch = 0.04;
+          roll = 0.18 + Math.sin(t * 1.2) * 0.05;
+          freq = 1.1;
+          break;
+        case "star":
+          yaw = Math.sin(t * 3.5) * 0.2;
+          pitch = 0.1 + Math.sin(t * 5) * 0.03;
+          roll = Math.sin(t * 7) * 0.15;
+          freq = 2.4;
+          if (t > this.nextHop) {
+            this.hop(0.2, rand() < 0.6 ? 1 : -1);
+            this.nextHop = t + 1.1 + rand() * 0.6;
+          }
+          break;
+        case "wow":
+          yaw = Math.sin(t * 0.6) * 0.06;
+          pitch = -0.12;
+          roll = Math.sin(t * 0.9) * 0.05;
+          freq = 0.8;
+          if (t > this.nextHop) {
+            this.hop(0.19, 0);
+            this.nextHop = t + 3.5 + rand() * 2;
+          }
+          break;
+        case "curious":
+          if (t > this.nextSide) {
+            this.face.side = -this.face.side;
+            this.nextSide = t + 2.4 + rand() * 1.6;
+          }
+          yaw = 0.2 * this.face.side + Math.sin(t * 0.8) * 0.04;
+          pitch = 0.05;
+          roll = -0.16 * this.face.side;
+          freq = 0.85;
+          break;
+        case "sus":
+          yaw = 0.16 + Math.sin(t * 0.7) * 0.05;
+          pitch = -0.05;
+          roll = -0.1;
+          freq = 0.7;
+          damping = 0.85;
+          break;
+        case "smug":
+          yaw = -0.12 + Math.sin(t * 0.9) * 0.05;
+          pitch = 0.06;
+          roll = 0.13;
+          freq = 0.8;
+          break;
+        case "angry": {
+          const c = t % 1.8 / 0.5;
+          shake = c < 1 ? Math.sin(c * Math.PI * 9) * 0.18 * (1 - c) : 0;
+          yaw = 0.05 * Math.sin(t * 7);
+          pitch = -0.08;
+          roll = -0.08;
+          freq = 2.2;
+          break;
+        }
+        case "sad":
+          yaw = Math.sin(t * 0.5) * 0.05;
+          pitch = -0.16;
+          roll = 0.08;
+          bob = Math.sin(t * 0.9) * 0.004;
+          freq = 0.5;
+          damping = 0.85;
+          break;
+        case "cry": {
+          const c = t % 2.2 / 0.6;
+          shake = c < 1 ? Math.sin(c * Math.PI * 7) * 0.08 * (1 - c) : 0;
+          yaw = Math.sin(t * 1.6) * 0.04;
+          pitch = -0.12;
+          roll = 0.1;
+          freq = 1.2;
+          break;
+        }
+        case "tired":
+          yaw = Math.sin(t * 0.4) * 0.05;
+          pitch = -0.1;
+          roll = 0.06;
+          bob = Math.sin(t * 0.8) * 0.006;
+          freq = 0.45;
+          damping = 0.9;
+          break;
+        case "dizzy":
+          yaw = Math.sin(t * 1.7) * 0.22;
+          pitch = Math.sin(t * 1.3) * 0.08;
+          roll = Math.sin(t * 2.3) * 0.22;
+          freq = 1.4;
+          damping = 0.4;
+          break;
+        case "scan":
+          yaw = Math.sin(t * 1.1) * 0.55;
+          pitch = -0.02;
+          roll = Math.sin(t * 1.1) * -0.08;
+          lookX = clamp(Math.sin(t * 1.1 + 0.3) * 3, -3, 3);
+          freq = 1.6;
+          damping = 0.75;
+          break;
+        case "loading":
+          yaw = Math.sin(t * 0.6) * 0.12;
+          pitch = 0.03;
+          roll = Math.sin(t * 0.9) * 0.06;
+          bob = Math.sin(t * 2.4) * 0.006;
+          freq = 0.8;
+          break;
       }
       if (follows && p) {
         yaw = clamp(p.x / 260, -1, 1) * 0.55;
@@ -606,6 +736,24 @@ var RobotCore = (() => {
   var CROSS = ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"];
   var Z_BIG = ["####", "..#.", ".#..", "####"];
   var Z_SMALL = ["###", ".#.", "###"];
+  var HEART = [".#.#.", "#####", ".###.", "..#.."];
+  var STAR = ["..#..", "#####", ".###.", "#####", "..#.."];
+  var SPIRAL = [".###.", "#...#", "#.###", "#....", ".###."];
+  var QUESTION = ["###", "..#", ".#.", "...", ".#."];
+  var BROW_L = ["####.", "..###"];
+  var BROW_R = [".####", "###.."];
+  var SMILE = ["#......#", ".######."];
+  var FROWN = [".######.", "#......#"];
+  var eyeAt = (g, col, f, h = 4, v = 1, dy = 0, lid = 0) => {
+    const dx = Math.round(f.lookX);
+    const ly = Math.round(f.lookY) + dy;
+    const open = Math.max(1, Math.round(h - (h - 1) * f.blink));
+    const top = EYE_TOP + Math.floor((4 - h) / 2) + ly + Math.floor((h - open) / 2);
+    if (lid > 0 && open > 1) {
+      rect(g, col + dx, top, 3, 1, v * (1 - lid));
+      rect(g, col + dx, top + 1, 3, open - 1, v);
+    } else rect(g, col + dx, top, 3, open, v);
+  };
   var FACES = {
     idle(g, f) {
       eyes(g, f);
@@ -683,6 +831,115 @@ var RobotCore = (() => {
         const x = 16 + Math.round(p * 2);
         sprite(g, x, y, big ? Z_BIG : Z_SMALL, v);
       }
+    },
+    calm(g, f) {
+      eyes(g, f, 3, 0.9, 0, 0.22);
+      sprite(g, 7, 10, SMILE, 0.35 + 0.25 * Math.max(0, Math.sin(f.time * 1.1)));
+    },
+    laugh(g, f) {
+      const hop = Math.round(Math.max(0, Math.sin(f.time * 9)) * -1);
+      sprite(g, EYE_L - 1, EYE_TOP + hop, CARET, 1);
+      sprite(g, EYE_R - 1, EYE_TOP + hop, CARET, 1);
+      sprite(g, 7, 9 + hop, ["#......#", ".######.", "..####.."], 0.95);
+      rect(g, 5, 9 + hop, 1, 1, 0.7);
+      rect(g, 16, 9 + hop, 1, 1, 0.7);
+    },
+    love(g, f) {
+      const p = 0.85 + 0.15 * Math.sin(f.time * 6);
+      sprite(g, EYE_L - 1, 4, HEART, p);
+      sprite(g, EYE_R - 1, 4, HEART, p);
+      sprite(g, 7, 10, SMILE, 0.8);
+      sprite(g, 3, 4, ["###"], 0.35 + 0.25 * Math.sin(f.time * 4));
+      sprite(g, 18, 3, ["###"], 0.35 + 0.25 * Math.sin(f.time * 4 + 2));
+    },
+    wink(g, f) {
+      eyeAt(g, EYE_L, f, 4, 1, 0, 0);
+      sprite(g, EYE_R - 1, EYE_TOP, CARET, 1);
+      sprite(g, 7, 10, SMILE, 0.9);
+      rect(g, 18, 4, 1, 1, 0.8 + 0.2 * Math.sin(f.time * 8));
+    },
+    star(g, f) {
+      const s = 0.9 + 0.1 * Math.sin(f.time * 5);
+      sprite(g, EYE_L - 1, 3, STAR, s);
+      sprite(g, EYE_R - 1, 3, STAR, s);
+      sprite(g, 7, 10, ["#......#", ".######.", "..####.."], 0.85);
+    },
+    wow(g, f) {
+      eyes(g, f, 6, 1, -1);
+      sprite(g, 9, 10, [".#.", "###", ".#."], 0.9);
+      rect(g, 5, 3, 1, 1, 0.6);
+      rect(g, 16, 3, 1, 1, 0.6);
+    },
+    curious(g, f) {
+      eyeAt(g, EYE_L, { ...f, lookX: f.lookX + 0.6 }, 3, 1, 0, 0.1);
+      eyeAt(g, EYE_R, { ...f, lookX: f.lookX + 1.2 }, 4, 1, -1, 0);
+      sprite(g, 18, 3, QUESTION, 0.65 + 0.35 * Math.sin(f.time * 2.2));
+      sprite(g, 7, 10, SMILE, 0.5);
+    },
+    sus(g, f) {
+      eyes(g, { ...f, lookX: f.lookX + 1.2 }, 2, 1, 0, 0.75);
+      rect(g, 8, 11, 6, 1, 0.75);
+      rect(g, 4, 4, 1, 1, 0.45);
+      rect(g, 17, 4, 1, 1, 0.45);
+    },
+    smug(g, f) {
+      eyeAt(g, EYE_L, { ...f, lookX: f.lookX - 0.5 }, 3, 1, 0, 0.15);
+      eyeAt(g, EYE_R, { ...f, lookX: f.lookX + 0.8 }, 2, 1, 0, 0.7);
+      sprite(g, 7, 10, SMILE, 0.9);
+      rect(g, 18, 5, 1, 1, 0.8);
+    },
+    angry(g, f) {
+      eyes(g, f, 3, 1, 0, 0.35);
+      sprite(g, EYE_L - 2, 3, BROW_L, 0.95);
+      sprite(g, EYE_R - 1, 3, BROW_R, 0.95);
+      sprite(g, 7, 10, FROWN, 0.9);
+    },
+    sad(g, f) {
+      eyes(g, { ...f, lookY: f.lookY + 1 }, 3, 1, 0, 0.55);
+      rect(g, EYE_L - 1, 9, 1, 2, 0.75);
+      rect(g, EYE_L - 2, 10, 1, 1, 0.45);
+      sprite(g, 7, 10, FROWN, 0.85);
+    },
+    cry(g, f) {
+      eyes(g, f, 1, 1, 0, 0);
+      for (const c of [EYE_L - 1, EYE_R + 3]) {
+        const k = f.time * 1.8 % 1;
+        rect(g, c, 7, 1, 3, 0.55 + 0.35 * Math.sin(k * Math.PI));
+        rect(g, c, 10 + Math.round(k * 2), 1, 1, 0.7);
+      }
+      sprite(g, 8, 10, FROWN, 0.9);
+    },
+    tired(g, f) {
+      eyes(g, f, 2, 1, 0, 0.7);
+      rect(g, 8, 11, 6, 1, 0.55);
+      rect(g, 4, 4, 1, 1, 0.35);
+      rect(g, 17, 4, 1, 1, 0.35);
+    },
+    dizzy(g, f) {
+      const s = 0.75 + 0.25 * Math.sin(f.time * 4);
+      sprite(g, EYE_L - 1, 4, SPIRAL, s);
+      sprite(g, EYE_R - 1, 4, SPIRAL, s);
+      for (let i = 0; i < 6; i++) rect(g, 8 + i, 11 + i % 2, 1, 1, 0.55);
+      rect(g, 5, 3, 1, 1, 0.4);
+      rect(g, 16, 3, 1, 1, 0.4);
+    },
+    scan(g, f) {
+      eyeAt(g, EYE_L, f, 2, 1, 0, 0.5);
+      eyeAt(g, EYE_R, f, 2, 1, 0, 0.5);
+      const x = 4 + Math.round((Math.sin(f.time * 2.4) * 0.5 + 0.5) * 13);
+      for (let c = 3; c < 19; c++) put(g, c, 8, 0.18);
+      rect(g, x, 3, 1, 8, 0.9);
+      rect(g, x - 1, 8, 3, 1, 0.55);
+      rect(g, 8, 11, 6, 1, 0.45);
+    },
+    loading(g, f) {
+      for (let i = 0; i < 3; i++) {
+        const a = f.time * 4 + i * TAU / 3;
+        const x = Math.round(10.5 + Math.cos(a) * 4);
+        const y = Math.round(6.5 + Math.sin(a) * 3);
+        rect(g, x, y, 2, 2, 0.55 + 0.45 * i / 2);
+      }
+      rect(g, 8, 11, 6, 1, 0.45);
     }
   };
   var steady = (v) => () => v;
@@ -695,7 +952,23 @@ var RobotCore = (() => {
     working: { screen: null, ball: [110, 160, 255], pulse: (t) => t * 1.7 % 1 < 0.5 ? 1 : 0.35 },
     happy: { screen: null, ball: [255, 130, 200], pulse: (t) => 0.8 + 0.2 * Math.sin(t * 8) },
     error: { screen: [255, 70, 64], ball: [255, 60, 50], pulse: (t) => t * 3 % 1 < 0.5 ? 1 : 0.15 },
-    sleeping: { screen: null, ball: [255, 250, 240], pulse: steady(0) }
+    sleeping: { screen: null, ball: [255, 250, 240], pulse: steady(0) },
+    calm: { screen: null, ball: [210, 235, 255], pulse: (t) => 0.6 + 0.08 * Math.sin(t * 1.1) },
+    laugh: { screen: null, ball: [255, 180, 80], pulse: (t) => 0.7 + 0.3 * Math.abs(Math.sin(t * 7)) },
+    love: { screen: null, ball: [255, 110, 170], pulse: (t) => 0.8 + 0.2 * Math.sin(t * 5) },
+    wink: { screen: null, ball: [120, 240, 255], pulse: (t) => 0.7 + 0.3 * Math.sin(t * 6) },
+    star: { screen: null, ball: [255, 225, 120], pulse: (t) => 0.75 + 0.25 * Math.sin(t * 6) },
+    wow: { screen: null, ball: [180, 230, 255], pulse: (t) => 0.8 + 0.2 * Math.sin(t * 9) },
+    curious: { screen: null, ball: [255, 190, 90], pulse: (t) => 0.6 + 0.4 * (0.5 + 0.5 * Math.sin(t * 3)) },
+    sus: { screen: null, ball: [255, 160, 70], pulse: (t) => t * 2 % 1 < 0.2 ? 1 : 0.25 },
+    smug: { screen: null, ball: [255, 130, 210], pulse: (t) => 0.7 + 0.3 * Math.sin(t * 4) },
+    angry: { screen: [255, 80, 50], ball: [255, 70, 55], pulse: (t) => 0.6 + 0.4 * Math.abs(Math.sin(t * 8)) },
+    sad: { screen: null, ball: [120, 170, 255], pulse: (t) => 0.5 + 0.1 * Math.sin(t * 1.2) },
+    cry: { screen: [120, 180, 255], ball: [100, 150, 255], pulse: (t) => 0.6 + 0.2 * Math.sin(t * 3) },
+    tired: { screen: null, ball: [160, 180, 210], pulse: steady(0.35) },
+    dizzy: { screen: null, ball: [210, 140, 255], pulse: (t) => 0.5 + 0.4 * Math.sin(t * 3) },
+    scan: { screen: null, ball: [90, 255, 180], pulse: (t) => t * 2.4 % 1 < 0.2 ? 1 : 0.4 },
+    loading: { screen: null, ball: [120, 180, 255], pulse: (t) => 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(t * 5)) }
   };
 
   // src/tv/light.ts
@@ -1439,7 +1712,7 @@ var RobotCore = (() => {
 
   // entry.ts
   var shapes = ["rectangle", "square", "circle", "hexagon"];
-  var states = ["idle", "thinking", "searching", "listening", "speaking", "working", "happy", "error", "sleeping"];
+  var states = ["idle", "thinking", "searching", "listening", "speaking", "working", "happy", "error", "sleeping", "calm", "laugh", "love", "wink", "star", "wow", "curious", "sus", "smug", "angry", "sad", "cry", "tired", "dizzy", "scan", "loading"];
   var rgb = (c, fallback) => parseColor(c) ?? fallback;
   function makePalette(shell, trim, led) {
     const s = rgb(shell, [48, 80, 172]);

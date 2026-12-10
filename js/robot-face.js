@@ -1,5 +1,8 @@
 (function () {
   const Core = window.RobotCore
+  const Core3D = window.Robot3D
+  const is3D = (shape) => !!(Core3D && Core3D.shapes && Core3D.shapes.includes(shape))
+  const coreFor = (shape) => is3D(shape) ? Core3D : Core
   const heads = new Map()
   const FRAME_MS = 16
   const FRAME_MS_IDLE = 33
@@ -33,14 +36,18 @@
   requestAnimationFrame(loop)
 
   function mount(id, host, opts) {
-    if (!Core || !host) return
+    const UseCore = coreFor(opts && opts.shape)
+    if (!UseCore || !host) return
     const old = heads.get(id)
-    if (old) old.canvas.remove()
+    if (old) {
+      old.canvas.remove()
+      if (old.core.dispose) old.core.dispose()
+    }
     const canvas = document.createElement("canvas")
     canvas.className = "robot-canvas"
     canvas.setAttribute("aria-hidden", "true")
     host.appendChild(canvas)
-    const core = new Core.Head(opts || {})
+    const core = new UseCore.Head(opts || {})
     heads.set(id, {
       host, canvas, core,
       visible: opts ? opts.visible !== false : true,
@@ -56,6 +63,26 @@
   function update(id, opts) {
     const item = heads.get(id)
     if (!item || !opts) return
+    const nextShape = opts.shape || item.core.shape
+    const was3D = !!(Core3D && item.core instanceof Core3D.Head)
+    const will3D = is3D(nextShape)
+    if (was3D !== will3D) {
+      const merged = {
+        state: opts.state || item.core.state,
+        shape: nextShape,
+        box: opts.box || item.core.box,
+        dprCap: opts.dprCap || item.core.dprCap,
+        visible: item.visible,
+        paused: item.paused,
+        speed: opts.speed || item.speed,
+        antenna: typeof opts.antenna === "boolean" ? opts.antenna : item.core.antenna,
+        colors: opts.colors || null
+      }
+      mount(id, item.host, merged)
+      const next = heads.get(id)
+      if (next && opts.colors) next.core.setColors(opts.colors.shell, opts.colors.trim, opts.colors.screen)
+      return
+    }
     if (opts.state && opts.state !== item.core.state) {
       item.core.setState(opts.state)
       item.drawnPaused = false
@@ -87,8 +114,11 @@
     const item = heads.get(id)
     if (!item) return
     item.canvas.remove()
+    if (item.core.dispose) item.core.dispose()
     heads.delete(id)
   }
 
-  window.RobotFace = { mount, update, updateAll, setMorph, destroy, shapes: Core ? Core.shapes : [] }
+  const allShapes = Core ? Core.shapes.slice() : []
+  if (Core3D && Core3D.shapes) Core3D.shapes.forEach(shape => { if (!allShapes.includes(shape)) allShapes.push(shape) })
+  window.RobotFace = { mount, update, updateAll, setMorph, destroy, shapes: allShapes }
 })()
