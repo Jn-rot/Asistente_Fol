@@ -31,11 +31,11 @@
 
 Los instaladores se publican en **GitHub Releases**. Descarga la última versión publicada desde **[Releases](https://github.com/Jn-rot/Asistente_Fol/releases/latest)**.
 
-| Plataforma | Archivo |
+| Plataforma | Descarga |
 | --- | --- |
-| Windows | `Fol-Setup-<versión>.exe` |
-| Linux AppImage | `Fol-<versión>.AppImage` |
-| Linux Debian | `Fol-<versión>.deb` |
+| Windows | [Fol-Setup-1.1.0.exe](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.1.0/Fol-Setup-1.1.0.exe) |
+| Linux AppImage | [Fol-1.1.0.AppImage](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.1.0/Fol-1.1.0.AppImage) |
+| Linux Debian | [Fol-1.1.0.deb](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.1.0/Fol-1.1.0.deb) |
 
 > [!NOTE]
 > El ejecutable, el acceso directo y el icono de la aplicación llevan el nombre **Fol**. En Linux, el paquete `.deb` instala un lanzador visible en el menú de aplicaciones.
@@ -153,21 +153,21 @@ Además de las cuatro formas 2D, Fol incluye cinco robots 3D con materiales, luc
 ### Linux AppImage
 
 ```bash
-chmod +x Fol-*.AppImage
-./Fol-*.AppImage
+chmod +x Fol-1.1.0.AppImage
+./Fol-1.1.0.AppImage
 ```
 
 ### Linux Debian
 
 ```bash
-sudo apt install ./Fol-<versión>.deb
+sudo apt install ./Fol-1.1.0.deb
 ```
 
 Después abre **Fol** desde el menú de aplicaciones.
 
 ### Windows
 
-1. Descarga `Fol-Setup-<versión>.exe`.
+1. Descarga [Fol-Setup-1.1.0.exe](https://github.com/Jn-rot/Asistente_Fol/releases/download/v1.1.0/Fol-Setup-1.1.0.exe).
 2. Ejecuta el instalador.
 3. Si aparece SmartScreen, elige **Más información → Ejecutar de todas formas**.
 
